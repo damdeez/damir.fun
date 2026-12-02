@@ -10,7 +10,8 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "spotify:auth": "bun scripts/spotify-auth.ts"
   },
   "dependencies": {
     "@astrojs/netlify": "^8.2.10",
