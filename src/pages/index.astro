@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import '../styles/global.scss';
 import Intro from '../components/Intro/Intro.astro';
 import NowPlaying from '../components/NowPlaying/NowPlaying';
+import LatestActivity from '../components/LatestActivity/LatestActivity';
 import BuiltWith from '../components/BuiltWith/BuiltWith.astro';
 import { pageTitle } from '../constants/strings';
 ---
@@ -11,6 +12,7 @@ import { pageTitle } from '../constants/strings';
 	<main class="main-page-content">
 		<Intro />
 		<NowPlaying client:load />
+		<LatestActivity client:load />
 		<BuiltWith />
 	</main>
 </Layout>
