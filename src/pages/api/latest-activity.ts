@@ -22,6 +22,7 @@ const FETCH_TIMEOUT_MS = 5000;
 const EXPIRY_MARGIN_SECONDS = 300;
 const TOKEN_STORE = 'strava-auth';
 const TOKEN_KEY = 'token';
+const SAVE_ATTEMPTS = 3;
 
 // `durable` shares one cached copy across all Netlify regions.
 const CDN_CACHE_SUCCESS =
@@ -63,7 +64,13 @@ const hash = (value: string) =>
 
 const tokenStore = () => getStore({ name: TOKEN_STORE, consistency: 'strong' });
 
-// Blob failures are logged, not thrown: the env token still works until
+// Strava invalidates the old refresh token as soon as it issues a new one, so
+// a rotated token must never be dropped. This instance keeps the latest state
+// in memory and keeps retrying the Blobs write until it lands.
+let memoryState: TokenState | null = null;
+let memoryStateUnsaved = false;
+
+// Read failures are logged, not thrown: the env token still works until
 // Strava rotates it, which keeps local dev usable without Blobs.
 const readTokenState = async (): Promise<TokenState | null> => {
   try {
@@ -75,11 +82,41 @@ const readTokenState = async (): Promise<TokenState | null> => {
 };
 
 const saveTokenState = async (state: TokenState) => {
-  try {
-    await tokenStore().setJSON(TOKEN_KEY, state);
-  } catch (error: unknown) {
-    console.error('Failed to save Strava token to Netlify Blobs', error);
+  for (let attempt = 1; attempt <= SAVE_ATTEMPTS; attempt += 1) {
+    try {
+      await tokenStore().setJSON(TOKEN_KEY, state);
+      return true;
+    } catch (error: unknown) {
+      console.error(
+        `Failed to save Strava token to Netlify Blobs (attempt ${attempt}/${SAVE_ATTEMPTS})`,
+        error,
+      );
+    }
   }
+
+  return false;
+};
+
+const rememberTokenState = async (state: TokenState) => {
+  memoryState = state;
+  memoryStateUnsaved = !(await saveTokenState(state));
+};
+
+// Each refresh pushes expiresAt later, so the later expiry is the newer state.
+// Ties go to the stored copy, since it is already persisted.
+const pickLatest = (
+  stored: TokenState | null,
+  memory: TokenState | null,
+  seedHash: string,
+) => {
+  const fromStore = stored?.seedHash === seedHash ? stored : null;
+  const fromMemory = memory?.seedHash === seedHash ? memory : null;
+
+  if (!fromStore || !fromMemory) {
+    return fromStore ?? fromMemory;
+  }
+
+  return fromMemory.expiresAt > fromStore.expiresAt ? fromMemory : fromStore;
 };
 
 const refreshAccessToken = async (
@@ -119,21 +156,28 @@ const getAccessToken = async (
 ) => {
   const seedHash = hash(seedRefreshToken);
   const stored = await readTokenState();
-  const current = stored?.seedHash === seedHash ? stored : null;
+  const current = pickLatest(stored, memoryState, seedHash);
+
+  if (current && current === memoryState && memoryStateUnsaved) {
+    await rememberTokenState(current);
+  } else if (current === stored) {
+    memoryState = current;
+    memoryStateUnsaved = false;
+  }
 
   if (current && current.expiresAt - EXPIRY_MARGIN_SECONDS > Date.now() / 1000) {
     return current.accessToken;
   }
 
-  // Strava can rotate the refresh token on each refresh, so the stored one
-  // is the latest valid token once the first refresh has happened.
+  // Strava can rotate the refresh token on each refresh, so the latest known
+  // one is the only valid token once the first refresh has happened.
   const token = await refreshAccessToken(
     clientId,
     clientSecret,
     current?.refreshToken ?? seedRefreshToken,
   );
 
-  await saveTokenState({
+  await rememberTokenState({
     accessToken: token.access_token,
     expiresAt: token.expires_at,
     refreshToken: token.refresh_token,
