@@ -41,6 +41,21 @@ export default defineConfig({
         access: 'secret',
         optional: true,
       }),
+      STRAVA_CLIENT_ID: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      STRAVA_CLIENT_SECRET: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      STRAVA_REFRESH_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
     },
   },
   devToolbar: {

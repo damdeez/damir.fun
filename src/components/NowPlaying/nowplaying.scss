@@ -1,65 +1,22 @@
 @use '../../styles/variables';
 
-.now-playing {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  height: 50px;
-  margin: 20px 0 20px;
-  justify-content: flex-start;
-  align-self: flex-start;
-
-  @media screen and (max-width: variables.$mobile) {
-    height: auto;
-    margin-left: 24px;
-  }
-}
-
-.album-cover img {
+.album-cover {
   border-radius: 50%;
   display: block;
-  margin: 0 8px;
+  flex-shrink: 0;
   overflow: clip;
-  width: 40px;
+  width: 24px;
+}
+
+.now-playing .track {
+  font-weight: 600;
+  line-height: 1.4;
+  min-width: 0;
 
   @media screen and (max-width: variables.$mobile) {
-    margin: 0 8px 0 0;
-  }
-}
-
-.artist,
-.song-name {
-  font-weight: 600;
-}
-
-.song-name {
-  margin: 0 0 0 5px;
-  flex-basis: max-content;
-}
-
-.artist {
-  margin: 0 1px 0;
-}
-
-@media screen and (max-width: variables.$mobile) {  
-  .now-listening {
-    flex: 1 0 100%;
-    margin: 10px 0;
-  }
-
-  .artist,
-  .song-name {
-    font-size: 13px;
-  }
-
-  .song-name {
-    max-width: 230px;
+    max-width: 250px;
     overflow: hidden;
-    white-space: nowrap;
     text-overflow: ellipsis;
-  }
-
-  .artist {
-    margin: 0;
+    white-space: nowrap;
   }
 }

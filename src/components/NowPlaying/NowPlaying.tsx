@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./nowplaying.scss";
+import Prompt from "../StatusLines/Prompt";
 import type { NowPlayingResponse, NowPlayingTrack } from "../../types/nowPlaying";
 
 const NOW_PLAYING_ENDPOINT = "/api/now-playing";
@@ -49,19 +50,20 @@ function NowPlaying() {
     : "Album artwork";
 
   return (
-    <div className="now-playing" role="status" aria-live="polite">
-      <>
-        <span className="now-listening">
-          {nowPlaying ? "🎧 #NowListening:" : "🎵 Last played:"}{" "}
-        </span>
+    <div className="status-line now-playing" role="status" aria-live="polite">
+      <div className="status-command">
+        <Prompt />
+        <span>{nowPlaying ? "now-playing" : "last-played"}</span>
+      </div>
+      <div className="status-output">
         {cover && (
-          <span className="album-cover">
-            <img alt={albumAltText} src={cover} width={40} height={40} />
-          </span>
+          <img className="album-cover" alt={albumAltText} src={cover} width={24} height={24} />
         )}
-        {artist && <span className="artist">{artist}</span>}
-        {songName && <span className="song-name"> - {songName}</span>}
-      </>
+        <span className="track">
+          {artist && <span className="artist">{artist}</span>}
+          {songName && <span className="song-name"> - {songName}</span>}
+        </span>
+      </div>
     </div>
   );
 };

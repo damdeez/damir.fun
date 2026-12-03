@@ -2,7 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import '../styles/global.scss';
 import Intro from '../components/Intro/Intro.astro';
+import StatusLines from '../components/StatusLines/StatusLines.astro';
 import NowPlaying from '../components/NowPlaying/NowPlaying';
+import LatestActivity from '../components/LatestActivity/LatestActivity';
 import BuiltWith from '../components/BuiltWith/BuiltWith.astro';
 import { pageTitle } from '../constants/strings';
 ---
@@ -10,7 +12,10 @@ import { pageTitle } from '../constants/strings';
 <Layout title={"damir.fun | Resume | " + pageTitle}>
 	<main class="main-page-content">
 		<Intro />
-		<NowPlaying client:load />
+		<StatusLines>
+			<NowPlaying client:load />
+			<LatestActivity client:load />
+		</StatusLines>
 		<BuiltWith />
 	</main>
 </Layout>
