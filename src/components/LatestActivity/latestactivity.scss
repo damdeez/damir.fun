@@ -1,45 +1,8 @@
-@use '../../styles/variables';
-
-.latest-activity {
-  align-items: center;
-  align-self: flex-start;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  justify-content: flex-start;
-  margin: 0 0 20px;
-
-  @media screen and (max-width: variables.$mobile) {
-    margin-left: 24px;
-  }
-}
-
-.activity-name {
+.activity-details {
   font-weight: 600;
+  line-height: 1.4;
 }
 
-.activity-link {
-  color: variables.$inherit;
-  font-size: 0.9em;
-  letter-spacing: 0.2px;
-}
-
-@media screen and (max-width: variables.$mobile) {
-  .latest-activity-label {
-    flex: 1 0 100%;
-    margin: 0 0 10px;
-  }
-
-  .activity-name,
-  .activity-details,
-  .activity-link {
-    font-size: 13px;
-  }
-
-  .activity-name {
-    max-width: 230px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+.latest-activity .activity-link {
+  font-size: 1.05em;
 }

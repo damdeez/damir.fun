@@ -13,29 +13,12 @@ const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_DAY = 86400;
 
 const FOOT_SPORTS = new Set(["Run", "TrailRun", "VirtualRun", "Walk", "Hike"]);
-const SPORT_EMOJI: Record<string, string> = {
-  Run: "🏃",
-  TrailRun: "🏃",
-  VirtualRun: "🏃",
-  Walk: "🚶",
-  Hike: "🥾",
-  Swim: "🏊",
-  AlpineSki: "⛷️",
-  BackcountrySki: "⛷️",
-  NordicSki: "⛷️",
-  Snowboard: "🏂",
-  WeightTraining: "🏋️",
-  Yoga: "🧘",
-};
 
 const isRide = (sportType: string) => sportType.includes("Ride");
 
-const sportEmoji = (sportType: string) =>
-  SPORT_EMOJI[sportType] ?? (isRide(sportType) ? "🚴" : "💪");
-
-// "TrailRun" -> "trail run"
-const sportLabel = (sportType: string) =>
-  sportType.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+// "TrailRun" -> "last-trail-run"
+const sportCommand = (sportType: string) =>
+  `last-${sportType.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}`;
 
 const formatDuration = (totalSeconds: number) => {
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
@@ -126,20 +109,23 @@ function LatestActivity() {
   const details = [...formatStats(activity), formatWhen(activity.startDate)];
 
   return (
-    <div className="latest-activity">
-      <span className="latest-activity-label">
-        {sportEmoji(activity.sportType)} Latest {sportLabel(activity.sportType)}:{" "}
-      </span>
-      <span className="activity-name">{activity.name}</span>
-      <span className="activity-details">{details.join(" · ")}</span>
-      <a
-        className="activity-link"
-        href={activity.url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        View on Strava
-      </a>
+    <div className="status-line latest-activity">
+      <div className="status-command">
+        <span className="status-prompt" aria-hidden="true">$</span>
+        {sportCommand(activity.sportType)}
+      </div>
+      <div className="status-output">
+        <span className="activity-details">{details.join(" · ")}</span>
+        <a
+          className="marker marker-orange marker-tilt-1 activity-link"
+          href={activity.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="View on Strava"
+        >
+          Strava
+        </a>
+      </div>
     </div>
   );
 };
