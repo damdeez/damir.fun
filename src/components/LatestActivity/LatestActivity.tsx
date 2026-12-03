@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./latestactivity.scss";
+import Prompt from "../StatusLines/Prompt";
 import type {
   LatestActivity as Activity,
   LatestActivityResponse,
@@ -20,10 +21,12 @@ const isRide = (sportType: string) => sportType.includes("Ride");
 const sportCommand = (sportType: string) =>
   `last-${sportType.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()}`;
 
-const formatDuration = (totalSeconds: number) => {
+const formatDuration = (rawSeconds: number) => {
+  // Round first so 59.5s+ carries into the minute instead of showing ":60".
+  const totalSeconds = Math.round(rawSeconds);
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / 60);
-  const seconds = Math.round(totalSeconds % 60);
+  const seconds = totalSeconds % 60;
   const pad = (value: number) => String(value).padStart(2, "0");
 
   return hours > 0
@@ -111,19 +114,18 @@ function LatestActivity() {
   return (
     <div className="status-line latest-activity">
       <div className="status-command">
-        <span className="status-prompt" aria-hidden="true">$</span>
-        {sportCommand(activity.sportType)}
+        <Prompt />
+        <span>{sportCommand(activity.sportType)}</span>
       </div>
       <div className="status-output">
         <span className="activity-details">{details.join(" · ")}</span>
         <a
-          className="marker marker-orange marker-tilt-1 activity-link"
+          className="terminal-link"
           href={activity.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="View on Strava"
         >
-          Strava
+          View on Strava
         </a>
       </div>
     </div>

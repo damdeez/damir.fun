@@ -1,45 +1,149 @@
 @use 'sass:color';
 @use '../../styles/variables';
 
-// Shared shell-output look for the islands rendered inside <StatusLines>.
-// Islands that render nothing leave no gap, since astro-island is display: contents.
+$terminal-background: #161616;
+$terminal-border: color.change(variables.$white, $alpha: 0.12);
+$terminal-muted: color.change(variables.$white, $alpha: 0.55);
+
+@keyframes terminal-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+// Terminal window wrapping the islands rendered inside <StatusLines>.
 .status-lines {
-  align-self: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  margin: 20px 0;
+  align-self: stretch;
+  background: $terminal-background;
+  border: 1px solid $terminal-border;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  margin: 24px 0;
+  overflow: hidden;
 
   @media screen and (max-width: variables.$mobile) {
-    margin-left: 24px;
+    margin: 24px 0 24px 24px;
+  }
+
+  // Hide the whole window when neither island has anything to show.
+  &:not(:has(.status-line)) {
+    display: none;
+  }
+}
+
+.terminal-titlebar {
+  align-items: center;
+  border-bottom: 1px solid $terminal-border;
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  position: relative;
+}
+
+.terminal-dot {
+  border-radius: 50%;
+  display: block;
+  height: 12px;
+  width: 12px;
+}
+
+.terminal-dot-close {
+  background: #ff5f57;
+}
+
+.terminal-dot-minimize {
+  background: #febc2e;
+}
+
+.terminal-dot-zoom {
+  background: #28c840;
+}
+
+.terminal-title {
+  color: $terminal-muted;
+  font-size: 13px;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+// Islands render astro-island wrappers with display: contents, so their
+// .status-line roots are direct flex items here and empty ones leave no gap.
+.terminal-body {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  gap: 14px;
+  line-height: 1.5;
+  padding: 16px 18px 18px;
+
+  @media screen and (max-width: variables.$mobile) {
+    font-size: 13px;
+    padding: 14px;
   }
 }
 
 .status-line {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 17px;
-
-  @media screen and (max-width: variables.$mobile) {
-    font-size: 14px;
-  }
+  gap: 4px;
 }
 
-.status-command {
-  color: color.change(variables.$white, $alpha: 0.6);
+.status-command,
+.terminal-idle {
+  align-items: center;
+  display: flex;
+  gap: 1ch;
 }
 
-.status-prompt {
+.terminal-prompt-user {
+  color: variables.$color2;
+  font-weight: 700;
+}
+
+.terminal-prompt-path {
   color: variables.$color3;
-  margin-right: 1ch;
+  font-weight: 700;
+}
+
+.terminal-prompt-symbol {
+  color: variables.$white;
 }
 
 .status-output {
   align-items: center;
+  color: color.change(variables.$white, $alpha: 0.9);
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1ch;
+  gap: 4px 1ch;
   min-height: 24px;
-  padding-left: 2ch;
+}
+
+// Plain hyperlink as a terminal renders one, not the site's marker style.
+.terminal-link {
+  color: variables.$color5;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+
+  &:hover,
+  &:focus-visible {
+    background: variables.$color5;
+    color: $terminal-background;
+    outline: none;
+    text-decoration: none;
+  }
+}
+
+.terminal-cursor {
+  animation: terminal-cursor-blink 1s steps(1, end) infinite;
+  background: variables.$white;
+  display: inline-block;
+  height: 1.1em;
+  width: 0.6em;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }

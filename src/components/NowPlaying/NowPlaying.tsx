@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./nowplaying.scss";
+import Prompt from "../StatusLines/Prompt";
 import type { NowPlayingResponse, NowPlayingTrack } from "../../types/nowPlaying";
 
 const NOW_PLAYING_ENDPOINT = "/api/now-playing";
@@ -51,8 +52,8 @@ function NowPlaying() {
   return (
     <div className="status-line now-playing" role="status" aria-live="polite">
       <div className="status-command">
-        <span className="status-prompt" aria-hidden="true">$</span>
-        {nowPlaying ? "now-playing" : "last-played"}
+        <Prompt />
+        <span>{nowPlaying ? "now-playing" : "last-played"}</span>
       </div>
       <div className="status-output">
         {cover && (
