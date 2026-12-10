@@ -5,12 +5,6 @@ $terminal-background: #161616;
 $terminal-border: color.change(variables.$white, $alpha: 0.12);
 $terminal-muted: color.change(variables.$white, $alpha: 0.55);
 
-@keyframes terminal-cursor-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 // Terminal window wrapping the islands rendered inside <StatusLines>.
 .status-lines {
   align-self: stretch;
@@ -136,14 +130,10 @@ $terminal-muted: color.change(variables.$white, $alpha: 0.55);
   }
 }
 
+// Steady block so only the intro heading's cursor blinks.
 .terminal-cursor {
-  animation: terminal-cursor-blink 1s steps(1, end) infinite;
   background: variables.$white;
   display: inline-block;
   height: 1.1em;
   width: 0.6em;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
