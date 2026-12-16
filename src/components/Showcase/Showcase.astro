@@ -7,6 +7,60 @@ interface Props {
 }
 
 const { authenticated, error } = Astro.props;
+
+// To add a screen, export the Figma frame at 2x (780 x 1688) into public/images/.
+const flashkardsScreens = [
+  {
+    src: '/images/flashkards-library.png',
+    label: 'Library',
+    alt: 'Flashkards library listing decks such as Spanish Verbs, Biology and Computer Science, each in its own color, with a New Deck button',
+  },
+  {
+    src: '/images/flashkards-new-deck.png',
+    label: 'New deck',
+    alt: 'New Deck form with name and description fields, a row of color choices, a Create Deck button and a Create and Import Cards option',
+  },
+  {
+    src: '/images/flashkards-deck.png',
+    label: 'Deck',
+    alt: 'Spanish Verbs deck with 20 cards, a Study button and a grid of cards like hablar, to speak',
+  },
+  {
+    src: '/images/flashkards-edit-card.png',
+    label: 'Edit card',
+    alt: 'Edit Card form filled in with hablar on the front, to speak on the back, a hint of regular -ar and an Active toggle',
+  },
+  {
+    src: '/images/flashkards-study-card.png',
+    label: 'Study',
+    alt: 'Study screen on card 4 of 12 showing the front of the comer card, with Review and Know it buttons',
+  },
+  {
+    src: '/images/flashkards-study-card-back.png',
+    label: 'Study - Card flipped',
+    alt: 'The same study card flipped to its green back, which reads to eat',
+  },
+  {
+    src: '/images/flashkards-session-complete.png',
+    label: 'Session complete',
+    alt: 'Session complete screen: Nice work, 9 cards known and 3 needing review, with Study again and Back to deck buttons',
+  },
+  {
+    src: '/images/flashkards-import-source.png',
+    label: 'Import',
+    alt: 'Import Cards screen asking where the cards are, with options to paste a Google Sheet or CSV link or choose a file',
+  },
+  {
+    src: '/images/flashkards-import-review.png',
+    label: 'Import review',
+    alt: 'Import review screen: columns matched automatically, a preview of the hablar card, 312 cards ready, 9 already in the deck and 4 rows that cannot be imported',
+  },
+  {
+    src: '/images/flashkards-deck-imported.png',
+    label: 'Imported',
+    alt: 'Spanish Verbs deck right after an import, with a toast that reads Added 312 cards and an Undo button',
+  },
+];
 ---
 
 {
@@ -15,8 +69,8 @@ const { authenticated, error } = Astro.props;
       <h1 class='showcase-title'>Showcase 🪩</h1>
       <section class='showcase-section'>
         <p>
-          A collection of clips and video walkthroughs from projects I've been
-          working on.
+          Along with this site, which I designed and built myself, here are some
+          of the things I've worked on.
         </p>
       </section>
 
@@ -42,6 +96,97 @@ const { authenticated, error } = Astro.props;
             loading='lazy'
           />
         </picture>
+      </section>
+
+      <section class='showcase-section'>
+        <h2 class='showcase-section-title'>
+          Flashkards | <span>Mobile app</span>
+        </h2>
+        <p>
+          <a
+            class='marker marker-yellow'
+            href='https://flashkards.app'
+            rel='noopener noreferrer'
+          >
+            Flashkards</a
+          > is my offline-first flashcard app for iOS and Android, which I
+          designed and built. Keep your decks in a color-coded library, study by
+          sorting each card into Know it or Review, and import whole decks from
+          Google Sheets or a CSV file.
+        </p>
+        <div class='showcase-carousel'>
+          <div
+            id='flashkards-screens'
+            class='showcase-screens'
+            role='region'
+            aria-label='Flashkards screens'
+            tabindex='0'
+          >
+            {
+              flashkardsScreens.map((screen) => (
+                <figure>
+                  <img
+                    src={screen.src}
+                    alt={screen.alt}
+                    width='780'
+                    height='1688'
+                    loading='lazy'
+                    draggable='false'
+                  />
+                  <figcaption>{screen.label}</figcaption>
+                </figure>
+              ))
+            }
+          </div>
+          <div class='showcase-carousel-controls'>
+            <button
+              type='button'
+              class='showcase-carousel-btn'
+              data-direction='-1'
+              aria-label='Previous screens'
+              aria-controls='flashkards-screens'
+            >
+              <svg
+                viewBox='0 0 24 24'
+                width='18'
+                height='18'
+                aria-hidden='true'
+              >
+                <path
+                  d='M15 6l-6 6 6 6'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='2.5'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                />
+              </svg>
+            </button>
+            <button
+              type='button'
+              class='showcase-carousel-btn'
+              data-direction='1'
+              aria-label='Next screens'
+              aria-controls='flashkards-screens'
+            >
+              <svg
+                viewBox='0 0 24 24'
+                width='18'
+                height='18'
+                aria-hidden='true'
+              >
+                <path
+                  d='M9 6l6 6-6 6'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='2.5'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* Add video sections below — replace src with your embed URL (YouTube, Loom, Vimeo, etc.) */}
@@ -127,3 +272,85 @@ const { authenticated, error } = Astro.props;
     </main>
   )
 }
+
+<script>
+  // Buttons and click-and-drag, so the row scrolls with a mouse wheel that
+  // only moves vertically.
+  const initCarousel = (carousel: HTMLElement) => {
+    const strip = carousel.querySelector<HTMLElement>('.showcase-screens');
+
+    if (!strip || carousel.dataset.ready) {
+      return;
+    }
+
+    carousel.dataset.ready = 'true';
+
+    const buttons = carousel.querySelectorAll<HTMLButtonElement>(
+      '[data-direction]',
+    );
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const updateButtons = () => {
+      const maxScroll = strip.scrollWidth - strip.clientWidth;
+
+      buttons.forEach((button) => {
+        button.disabled =
+          Number(button.dataset.direction) < 0
+            ? strip.scrollLeft <= 1
+            : strip.scrollLeft >= maxScroll - 1;
+      });
+    };
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        strip.scrollBy({
+          left: Number(button.dataset.direction) * strip.clientWidth * 0.8,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+      });
+    });
+
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let isDragging = false;
+
+    strip.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) {
+        return;
+      }
+
+      isDragging = true;
+      dragStartX = event.clientX;
+      dragStartScroll = strip.scrollLeft;
+      strip.setPointerCapture(event.pointerId);
+      strip.classList.add('is-dragging');
+    });
+
+    strip.addEventListener('pointermove', (event) => {
+      if (isDragging) {
+        strip.scrollLeft = dragStartScroll - (event.clientX - dragStartX);
+      }
+    });
+
+    const endDrag = () => {
+      if (!isDragging) {
+        return;
+      }
+
+      isDragging = false;
+      strip.classList.remove('is-dragging');
+    };
+
+    strip.addEventListener('pointerup', endDrag);
+    strip.addEventListener('pointercancel', endDrag);
+    strip.addEventListener('scroll', updateButtons, { passive: true });
+    new ResizeObserver(updateButtons).observe(strip);
+    updateButtons();
+  };
+
+  document.addEventListener('astro:page-load', () => {
+    document
+      .querySelectorAll<HTMLElement>('.showcase-carousel')
+      .forEach(initCarousel);
+  });
+</script>
