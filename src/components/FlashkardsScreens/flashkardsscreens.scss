@@ -50,10 +50,13 @@
     user-select: none;
   }
 
-  figure {
+  li {
     flex: 0 0 150px;
-    margin: 0;
     scroll-snap-align: start;
+  }
+
+  figure {
+    margin: 0;
   }
 
   img {

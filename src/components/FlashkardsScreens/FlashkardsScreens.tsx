@@ -34,7 +34,7 @@ const Chevron = ({ path }: { path: string }) => (
 // only moves vertically.
 const FlashkardsScreens = ({ screens }: FlashkardsScreensProps) => {
   const stripId = useId();
-  const stripRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLUListElement>(null);
   const dragRef = useRef<{ startX: number; startScroll: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [canScroll, setCanScroll] = useState({ back: false, forward: true });
@@ -85,7 +85,7 @@ const FlashkardsScreens = ({ screens }: FlashkardsScreensProps) => {
     });
   };
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (event: PointerEvent<HTMLUListElement>) => {
     if (event.pointerType !== "mouse" || event.button !== 0) {
       return;
     }
@@ -98,7 +98,7 @@ const FlashkardsScreens = ({ screens }: FlashkardsScreensProps) => {
     setIsDragging(true);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLUListElement>) => {
     const drag = dragRef.current;
 
     if (drag) {
@@ -114,11 +114,12 @@ const FlashkardsScreens = ({ screens }: FlashkardsScreensProps) => {
 
   return (
     <div className="flashkards-screens">
-      <div
+      {/* role="list" because Safari drops list semantics when list-style is none */}
+      <ul
         ref={stripRef}
         id={stripId}
         className={`flashkards-screens-strip${isDragging ? " is-dragging" : ""}`}
-        role="region"
+        role="list"
         aria-label="Flashkards screens"
         tabIndex={0}
         onScroll={updateButtons}
@@ -128,19 +129,21 @@ const FlashkardsScreens = ({ screens }: FlashkardsScreensProps) => {
         onPointerCancel={endDrag}
       >
         {screens.map((screen) => (
-          <figure key={screen.src}>
-            <img
-              src={screen.src}
-              alt={screen.alt}
-              width={SCREEN_WIDTH}
-              height={SCREEN_HEIGHT}
-              loading="lazy"
-              draggable={false}
-            />
-            <figcaption>{screen.label}</figcaption>
-          </figure>
+          <li key={screen.src}>
+            <figure>
+              <img
+                src={screen.src}
+                alt={screen.alt}
+                width={SCREEN_WIDTH}
+                height={SCREEN_HEIGHT}
+                loading="lazy"
+                draggable={false}
+              />
+              <figcaption>{screen.label}</figcaption>
+            </figure>
+          </li>
         ))}
-      </div>
+      </ul>
       <div className="flashkards-screens-controls">
         <button
           type="button"
