@@ -301,8 +301,46 @@ h1.headline {
   }
 
   .email-link {
+    align-items: baseline;
+    column-gap: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
     font-size: 15px;
-    gap: 0px;
+    row-gap: 2px;
+
+    // Zero-height item that forces the second pair onto its own line
+    &::after {
+      content: '';
+      flex-basis: 100%;
+      order: 3;
+    }
+  }
+
+  .contact-email {
+    order: 1;
+  }
+
+  .contact-phone {
+    order: 2;
+  }
+
+  .contact-linkedin {
+    order: 4;
+  }
+
+  .contact-site {
+    order: 5;
+  }
+
+  .email-link a {
+    padding: 0;
+  }
+
+  // Matches the link's own 5px gap on the left of the pipe
+  .contact-email::after,
+  .contact-linkedin::after {
+    content: '|';
+    margin-right: 5px;
   }
 
   .resume .marker {
