@@ -60,7 +60,7 @@ h1.headline {
 }
 
 .email-link a:not(.link) {
-  align-items: baseline;
+  align-items: flex-start;
   display: flex;
   gap: 5px;
 }
@@ -247,28 +247,16 @@ h1.headline {
 .footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  font-size: 20px;
+  gap: 16px;
   margin: 50px 0;
 }
 
-.footer-button {
-  border: 2px solid variables.$color5;
-  border-radius: 3px;
-  color: variables.$color5;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 10px 30px;
-  text-decoration: none;
-
-  &:hover {
-    background: variables.$color5;
-    color: variables.$white;
-  }
-}
-
 @media print {
+  // Wider than on screen so the resume fits on one page
   .resume-container {
-    max-width: 1200px;
+    max-width: none;
+    width: 90%;
   }
 
   .resume-img {
@@ -440,11 +428,5 @@ h1.headline {
 
   .skills-wrapper {
     flex: 1 0 100%;
-  }
-
-  .footer-button {
-    display: flex;
-    flex-basis: 100%;
-    justify-content: center;
   }
 }

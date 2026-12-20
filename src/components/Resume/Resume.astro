@@ -194,7 +194,8 @@ import Tenure from '../Tenure/Tenure';
                 <ul>
                   <li>
                     - Returned for a brief second stint, improved and maintained the
-                    Product Details Page.
+                    v2 Product Details Page, a server-rendered rebuild in React
+                    and Next.js.
                   </li>
                 </ul>
               </li>
@@ -204,6 +205,11 @@ import Tenure from '../Tenure/Tenure';
                 </h5>
                 <p class='role-dates'>October 2014 - September 2018</p>
                 <ul>
+                  <li>
+                    - Built features on a server-rendered React + Redux stack
+                    (Node.js/Express) for high-traffic product pages, before
+                    frameworks like Next.js were common.
+                  </li>
                   <li>
                     - Shipped features and A/B tests on product pages and a
                     full-stack mobile web app.
@@ -352,17 +358,22 @@ import Tenure from '../Tenure/Tenure';
       </section>
     </section>
     <footer class='footer'>
-      <a class='footer-button' href='mailto:damir.hara@gmail.com'>
-        📧 Get In Touch
+      <a
+        class='marker marker-amber marker-tilt-down-1'
+        href='mailto:damir.hara@gmail.com'
+      >
+        <span class='marker-emoji' aria-hidden='true'>📧</span> Get In Touch
       </a>
       <a
         aria-label="Download Damir's resume as a PDF"
-        class='footer-button'
+        class='marker marker-orange marker-tilt-2'
         href={resumePdf}
       >
-        💾 Download PDF
+        <span class='marker-emoji' aria-hidden='true'>💾</span> Download PDF
       </a>
-      <a class='footer-button' href='/showcase?gate'>🪩 Showcase</a>
+      <a class='marker marker-purple marker-tilt-down-2' href='/showcase?gate'>
+        <span class='marker-emoji' aria-hidden='true'>🪩</span> Showcase
+      </a>
     </footer>
   </section>
 </main>

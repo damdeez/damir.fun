@@ -167,19 +167,7 @@ table {
   }
 }
 
-.back-link {
-  border: 2px solid variables.$white;
-  border-radius: 3px;
-  color: variables.$white;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 10px 30px;
-  text-decoration: none;
+.not-found-link {
+  font-size: 20px;
   margin-top: 40px;
-
-  &:hover {
-    background: variables.$white;
-    color: variables.$color5;
-    cursor: pointer;
-  }
 }

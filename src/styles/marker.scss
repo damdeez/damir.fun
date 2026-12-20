@@ -94,6 +94,7 @@ $tilts: (
 // The class API, emitted once from global.scss:
 //   <a class="marker marker-purple marker-tilt-3">
 // `marker` is required; color is `marker-<palette name>`; tilt is optional (defaults to 2deg).
+// Wrap an emoji in `marker-emoji` to shrink it to the handwriting.
 @mixin classes {
   .marker {
     @include link;
@@ -118,5 +119,9 @@ $tilts: (
     .marker-tilt-#{$name} {
       --marker-tilt: #{$angle};
     }
+  }
+
+  .marker-emoji {
+    font-size: 0.7em;
   }
 }
