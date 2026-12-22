@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getStore } from '@netlify/blobs';
 import {
   SPOTIFY_CLIENT_ID,
   SPOTIFY_CLIENT_SECRET,
@@ -16,6 +17,8 @@ const RECENTLY_PLAYED_ENDPOINT =
 const FETCH_TIMEOUT_MS = 5000;
 // Cover is shown at 40px; 80px+ keeps it sharp on high-DPI screens.
 const MIN_COVER_WIDTH = 80;
+const TRACK_STORE = 'spotify';
+const LAST_TRACK_KEY = 'last-track';
 
 // `durable` shares one cached copy across all Netlify regions.
 const CDN_CACHE_SUCCESS = 'public, s-maxage=30, stale-while-revalidate=60, durable';
@@ -138,6 +141,30 @@ const getLastTrack = async (accessToken: string) => {
   return track ? toTrack(track, false) : null;
 };
 
+const trackStore = () => getStore({ name: TRACK_STORE, consistency: 'strong' });
+
+// Blobs failures are logged, not thrown: a live track should still be shown.
+const saveTrack = async (track: NowPlayingTrack) => {
+  try {
+    await trackStore().setJSON(LAST_TRACK_KEY, track);
+  } catch (error: unknown) {
+    console.error('Failed to save last track to Netlify Blobs', error);
+  }
+};
+
+const readSavedTrack = async (): Promise<NowPlayingTrack | null> => {
+  try {
+    const saved: NowPlayingTrack | null = await trackStore().get(
+      LAST_TRACK_KEY,
+      { type: 'json' },
+    );
+    return saved && { ...saved, nowPlaying: false };
+  } catch (error: unknown) {
+    console.error('Failed to read last track from Netlify Blobs', error);
+    return null;
+  }
+};
+
 export const GET: APIRoute = async () => {
   if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET || !SPOTIFY_REFRESH_TOKEN) {
     return json({ track: null }, 503, CDN_CACHE_ERROR);
@@ -152,7 +179,13 @@ export const GET: APIRoute = async () => {
     const track =
       (await getCurrentTrack(accessToken)) ?? (await getLastTrack(accessToken));
 
-    return json({ track }, 200, CDN_CACHE_SUCCESS);
+    if (track) {
+      await saveTrack(track);
+      return json({ track }, 200, CDN_CACHE_SUCCESS);
+    }
+
+    // Spotify's recently-played list can be empty even after recent plays.
+    return json({ track: await readSavedTrack() }, 200, CDN_CACHE_SUCCESS);
   } catch (error: unknown) {
     console.error('Failed to load now playing track from Spotify', error);
     return json({ track: null }, 502, CDN_CACHE_ERROR);
