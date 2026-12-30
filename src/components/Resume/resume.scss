@@ -15,7 +15,15 @@
 }
 
 .header {
+  align-items: center;
+  column-gap: 20px;
+  display: grid;
+  grid-template-columns: auto 1fr;
   margin-bottom: 25px;
+}
+
+.resume-summary {
+  grid-column: 1 / -1;
 }
 
 .sub-headline {
@@ -29,10 +37,9 @@
 }
 
 h1.headline {
-  display: inline-block;
   font-size: 36px;
-  margin: 5px 0 0 20px;
-  vertical-align: top;
+  margin: 0;
+  min-width: 0;
 }
 
 .hidden-text {
@@ -42,16 +49,21 @@ h1.headline {
 }
 
 .email-link {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  gap: 5px 15px;
+  grid-template-columns: auto 1fr;
+  justify-items: start;
   font-size: 22px;
   font-weight: normal;
   margin: 5px 0;
 }
 
-.link {
+.contact-email {
+  grid-column: 1 / -1;
+}
+
+.link,
+.contact-url {
   display: none;
 }
 
@@ -77,6 +89,8 @@ h1.headline {
 }
 
 .coffee {
+  display: block;
+  line-height: 0;
   text-decoration: none;
 }
 
@@ -88,7 +102,7 @@ h1.headline {
   min-height: 90px;
   min-width: 90px;
   padding: 2px;
-  width: 15%;
+  width: 100px;
 }
 
 .main-section {
@@ -268,35 +282,22 @@ h1.headline {
   }
 
   .header {
-    align-items: center;
     column-gap: 16px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-
-  .resume-summary {
-    grid-column: 1 / -1;
-  }
-
-  .coffee {
-    display: block;
-    line-height: 0;
   }
 
   h1.headline {
     font-size: 30px;
-    margin: 0;
   }
 
   .email-link {
     align-items: baseline;
     column-gap: 0;
-    flex-direction: row;
+    display: flex;
     flex-wrap: wrap;
     font-size: 15px;
     row-gap: 2px;
 
-    // Zero-height item that forces the second pair onto its own line
+    // Zero-height item that forces the last three links onto their own line
     &::after {
       content: '';
       flex-basis: 100%;
@@ -316,8 +317,12 @@ h1.headline {
     order: 4;
   }
 
-  .contact-site {
+  .contact-github {
     order: 5;
+  }
+
+  .contact-site {
+    order: 6;
   }
 
   .email-link a {
@@ -326,7 +331,8 @@ h1.headline {
 
   // Matches the link's own 5px gap on the left of the pipe
   .contact-email::after,
-  .contact-linkedin::after {
+  .contact-linkedin::after,
+  .contact-github::after {
     content: '|';
     margin-right: 5px;
   }
@@ -340,6 +346,11 @@ h1.headline {
     display: block;
   }
 
+  .contact-url {
+    display: inline;
+  }
+
+  .contact-label,
   .link-icon {
     display: none;
   }
@@ -393,25 +404,11 @@ h1.headline {
   }
 
   .header {
-    align-items: center;
     column-gap: 12px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-
-  .resume-summary {
-    grid-column: 1 / -1;
-  }
-
-  .coffee {
-    display: block;
-    line-height: 0;
   }
 
   h1.headline {
     font-size: clamp(24px, 7vw, 28px);
-    margin: 0;
-    min-width: 0;
   }
 
   .resume-img {
